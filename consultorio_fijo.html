@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultorio Dental - KW Fijo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-bottom: 15px;
+            transition: background 0.3s;
+        }
+
+        .back-button:hover {
+            background: #764ba2;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-card h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #f5576c;
+        }
+
+        input:disabled {
+            background: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            width: auto;
+            padding: 10px 20px;
+            background: #667eea;
+            margin-right: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #764ba2;
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-top: 20px;
+        }
+
+        .result-box {
+            background: #fef5f8;
+            border-left: 4px solid #f5576c;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-box h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #f5576c;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .error {
+            background: #fee;
+            border-left: 4px solid #f44;
+            padding: 15px;
+            border-radius: 8px;
+            color: #c33;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .status-text {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .btn-secondary {
+                margin-right: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-button">← Volver al Menú</a>
+            <h1>🏥 Consultorio Dental - Precio Fijo</h1>
+            <p>Registro de consumo eléctrico con precio fijo de S/. 1.00 por kWh</p>
+        </div>
+
+        <div class="form-card">
+            <h2>📝 Registrar Nuevo Consumo</h2>
+            <form id="consumoForm">
+                <div class="form-group">
+                    <label for="fechaLectura">Fecha de Lectura:</label>
+                    <input type="date" id="fechaLectura" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="lecturaActual">Lectura Actual (kWh):</label>
+                    <input type="number" id="lecturaActual" step="0.01" placeholder="0.00" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="precioKw">Precio por kWh (S/.)</label>
+                    <input type="number" id="precioKw" value="1" disabled>
+                </div>
+
+                <div class="form-group">
+                    <label for="medioPago">Medio de Pago:</label>
+                    <select id="medioPago" required>
+                        <option value="">Selecciona una opción</option>
+                        <option value="yape">Yape</option>
+                        <option value="transferencia">Transferencia</option>
+                        <option value="efectivo">Efectivo</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn">Calcular y Guardar</button>
+            </form>
+
+            <div class="result-box" id="resultBox">
+                <h3>📊 Resultado del Cálculo</h3>
+                <div class="result-item">
+                    <span>Consumo Anterior:</span>
+                    <span id="consumoAnterior">0 kWh</span>
+                </div>
+                <div class="result-item">
+                    <span>Consumo Actual:</span>
+                    <span id="consumoDiferencia">0 kWh</span>
+                </div>
+                <div class="result-item">
+                    <span>Monto por Consumo:</span>
+                    <span id="montoConsumo">S/. 0.00</span>
+                </div>
+                <div class="result-item">
+                    <span>Recargo Luz:</span>
+                    <span>S/. 6.00</span>
+                </div>
+                <div class="result-item">
+                    <span>Recargo Agua:</span>
+                    <span>S/. 20.00</span>
+                </div>
+                <div class="result-item">
+                    <span>TOTAL A PAGAR:</span>
+                    <span id="totalPagar">S/. 0.00</span>
+                </div>
+            </div>
+
+            <div class="error" id="errorBox"></div>
+        </div>
+
+        <div class="form-card">
+            <h2>📋 Historial de Consumos</h2>
+            <div class="controls">
+                <button type="button" id="btnRecargar" class="btn-secondary">🔄 Recargar</button>
+                <span class="status-text" id="historialEstado">Cargando...</span>
+            </div>
+
+            <div class="table-wrap">
+                <table id="registrosTable" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Fecha de Lectura</th>
+                            <th>Lectura Anterior</th>
+                            <th>Lectura Actual</th>
+                            <th>Consumo (kWh)</th>
+                            <th>Recargo Luz</th>
+                            <th>Recargo Agua</th>
+                            <th>Monto Pagado</th>
+                            <th>Medio de Pago</th>
+                        </tr>
+                    </thead>
+                    <tbody id="registrosBody"></tbody>
+                </table>
+            </div>
+
+            <button type="button" id="btnExportar" class="btn btn-export">📥 Exportar a Excel</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+
+    // Configuración de Supabase
+    const SUPABASE_URL = 'https://wsezuqkxmomdvmhuwyxm.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndzZXp1cWt4bW9tZHZtaHV3eXhtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAxNDgzNzMsImV4cCI6MjA4NTcyNDM3M30.NE000mhQrHtsPEgzQUH-uyZYXRWq95HqbJq3DizcJ_M';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Constantes
+    const PRECIO_FIJO = 1;
+    const RECARGO_LUZ = 6;
+    const RECARGO_AGUA = 20;
+
+    // Establecer fecha actual
+    document.getElementById('fechaLectura').valueAsDate = new Date();
+
+    // Funciones auxiliares
+    function n2(x) {
+        const v = Number(x);
+        return Number.isFinite(v) ? v.toFixed(2) : "0.00";
+    }
+
+    function escapeHtml(s) {
+        return String(s ?? "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+    function formatFecha(fecha) {
+        const options = { day: 'numeric', month: 'long', year: 'numeric' };
+        return new Date(fecha).toLocaleDateString('es-ES', options);
+    }
+
+    function formatLectura(value) {
+        const formattedValue = value.toFixed(1);
+        return formattedValue.padStart(7, '0');
+    }
+
+    function mostrarError(mensaje) {
+        const errorBox = document.getElementById('errorBox');
+        errorBox.textContent = mensaje;
+        errorBox.style.display = 'block';
+        setTimeout(() => {
+            errorBox.style.display = 'none';
+        }, 5000);
+    }
+
+    // Obtener lectura anterior por fecha
+    async function obtenerLecturaAnteriorPorFecha(fecha) {
+        const { data, error } = await supabase
+            .from('pagos_servicios')
+            .select('lectura_actual, fecha_lectura')
+            .lt('fecha_lectura', fecha)
+            .order('fecha_lectura', { ascending: false })
+            .limit(1);
+
+        if (error) throw error;
+        return (data && data.length > 0) ? Number(data[0].lectura_actual) : 0;
+    }
+
+    // Cargar historial
+    async function cargarRegistros() {
+        const estado = document.getElementById("historialEstado");
+        const tbody = document.getElementById("registrosBody");
+        const tabla = document.getElementById("registrosTable");
+
+        estado.textContent = "Cargando...";
+        tbody.innerHTML = "";
+
+        const { data, error } = await supabase
+            .from("pagos_servicios")
+            .select(`
+                fecha_lectura,
+                lectura_anterior,
+                lectura_actual,
+                consumo_kwh,
+                recargo_luz,
+                recargo_agua,
+                monto_pagado,
+                medio_pago
+            `)
+            .order("fecha_lectura", { ascending: false });
+
+        if (error) {
+            estado.textContent = `Error: ${error.message}`;
+            tabla.style.display = 'none';
+            return;
+        }
+
+        if (!data || data.length === 0) {
+            estado.textContent = "Sin registros aún.";
+            tabla.style.display = 'none';
+            return;
+        }
+
+        tbody.innerHTML = data.map(r => `
+            <tr>
+                <td>${formatFecha(r.fecha_lectura)}</td>
+                <td>${formatLectura(r.lectura_anterior)}</td>
+                <td>${formatLectura(r.lectura_actual)}</td>
+                <td>${n2(r.consumo_kwh)} kWh</td>
+                <td>S/. ${n2(r.recargo_luz)}</td>
+                <td>S/. ${n2(r.recargo_agua)}</td>
+                <td><strong>S/. ${n2(r.monto_pagado)}</strong></td>
+                <td>${escapeHtml(r.medio_pago)}</td>
+            </tr>
+        `).join("");
+
+        tabla.style.display = 'table';
+        estado.textContent = `Registros: ${data.length}`;
+    }
+
+    // Manejar envío del formulario
+    document.getElementById('consumoForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const fechaLectura = document.getElementById('fechaLectura').value;
+        const lecturaActual = parseFloat(document.getElementById('lecturaActual').value);
+        const medioPago = document.getElementById('medioPago').value;
+
+        if (!fechaLectura) {
+            mostrarError('Selecciona una fecha');
+            return;
+        }
+
+        if (!Number.isFinite(lecturaActual)) {
+            mostrarError('Ingresa una lectura actual válida');
+            return;
+        }
+
+        const btnGuardar = document.querySelector('button[type="submit"]');
+        btnGuardar.disabled = true;
+
+        try {
+            // Obtener lectura anterior
+            const lecturaAnterior = await obtenerLecturaAnteriorPorFecha(fechaLectura);
+
+            // Cálculos
+            const consumo = lecturaActual - lecturaAnterior;
+            const montoConsumo = consumo * PRECIO_FIJO;
+            const montoLuz = montoConsumo + RECARGO_LUZ;
+            const totalPagar = montoLuz + RECARGO_AGUA;
+
+            // Mostrar resultados
+            document.getElementById('consumoAnterior').textContent = formatLectura(lecturaAnterior);
+            document.getElementById('consumoDiferencia').textContent = n2(consumo) + ' kWh';
+            document.getElementById('montoConsumo').textContent = 'S/. ' + n2(montoConsumo);
+            document.getElementById('totalPagar').textContent = 'S/. ' + n2(totalPagar);
+            document.getElementById('resultBox').style.display = 'block';
+
+            // Guardar en Supabase
+            const { error } = await supabase.from('pagos_servicios').insert([{
+                fecha_lectura: fechaLectura,
+                lectura_anterior: lecturaAnterior,
+                lectura_actual: lecturaActual,
+                consumo_kwh: consumo,
+                precio_real_kwh: PRECIO_FIJO,
+                recargo_luz: RECARGO_LUZ,
+                recargo_agua: RECARGO_AGUA,
+                monto_luz: montoLuz,
+                monto_pagado: totalPagar,
+                medio_pago: medioPago
+            }]);
+
+            if (error) throw error;
+
+            // Limpiar formulario
+            document.getElementById('consumoForm').reset();
+            document.getElementById('fechaLectura').valueAsDate = new Date();
+
+            // Recargar historial
+            await cargarRegistros();
+            
+        } catch (error) {
+            mostrarError('Error: ' + (error?.message ?? error));
+        } finally {
+            btnGuardar.disabled = false;
+        }
+    });
+
+    // Botón recargar
+    document.getElementById('btnRecargar').addEventListener('click', cargarRegistros);
+
+    // Exportar a Excel
+    document.getElementById('btnExportar').addEventListener('click', () => {
+        const workbook = XLSX.utils.book_new();
+        const worksheetData = [];
+
+        worksheetData.push([
+            "Fecha de Lectura",
+            "Lectura Anterior",
+            "Lectura Actual",
+            "Consumo (kWh)",
+            "Recargo Luz",
+            "Recargo Agua",
+            "Monto Pagado",
+            "Medio de Pago"
+        ]);
+
+        const rows = document.querySelectorAll("#registrosBody tr");
+        rows.forEach(row => {
+            const cols = row.querySelectorAll("td");
+            const rowData = Array.from(cols).map(col => col.innerText);
+            worksheetData.push(rowData);
+        });
+
+        const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Historial");
+        XLSX.writeFile(workbook, "historial_consumo_fijo.xlsx");
+    });
+
+    // Cargar registros al iniciar
+    cargarRegistros();
+</script>    
+</body>
+</html>

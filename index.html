@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Cálculo de Consumo Eléctrico</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 50px;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 2.2em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 35px 25px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            color: white;
+            text-decoration: none;
+            display: block;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .card-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            font-size: 0.95em;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+
+        .card.option1 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .card.option2 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .card.option3 {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ Sistema de Cálculo Eléctrico</h1>
+        <p class="subtitle">Selecciona el tipo de consumo a registrar</p>
+
+        <div class="cards-container">
+            <!-- Opción 1: Consultorio Dental - KW Fijo -->
+            <a href="consultorio_fijo.html" class="card option1">
+                <div class="card-icon">🏥</div>
+                <div class="card-title">Consultorio Dental</div>
+                <div class="card-description">Precio fijo: 1 S/. por kWh<br>Con recargos de luz y agua</div>
+            </a>
+
+            <!-- Opción 2: Consultorio Dental - KW Real -->
+            <a href="consultorio_real.html" class="card option2">
+                <div class="card-icon">🏢</div>
+                <div class="card-title">Consultorio Dental (Real)</div>
+                <div class="card-description">Precio real variable por kWh<br>Sin recargos adicionales</div>
+            </a>
+
+            <!-- Opción 3: Consumo Personal -->
+            <a href="consumo_guillermo.html" class="card option3">
+                <div class="card-icon">🏠</div>
+                <div class="card-title">Consumo Guillermo</div>
+                <div class="card-description">Precio real variable por kWh<br>Sin recargos adicionales</div>
+            </a>
+
+            <!-- Opción 4: Consumo Personal Casa -->
+            <a href="consumo_personal_casa.html" class="card option4">
+                <div class="card-icon">🏡</div>
+                <div class="card-title">Consumo Personal Casa</div>
+                <div class="card-description">Precio real variable por kWh<br>Sin recargos adicionales</div>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
