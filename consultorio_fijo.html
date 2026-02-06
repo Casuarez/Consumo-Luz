@@ -500,6 +500,7 @@
             const montoConsumo = consumo * PRECIO_FIJO;
             const montoLuz = montoConsumo + RECARGO_LUZ;
             const totalPagar = montoLuz + RECARGO_AGUA;
+            const montoAgregado = parseFloat((montoLuz + RECARGO_AGUA).toFixed(2));
 
             // Mostrar resultados
             document.getElementById('consumoAnterior').textContent = formatLectura(lecturaAnterior);
@@ -518,6 +519,7 @@
                 recargo_luz: RECARGO_LUZ,
                 recargo_agua: RECARGO_AGUA,
                 monto_luz: montoLuz,
+                monto_agregado: montoAgregado, // ✅ AQUÍ LO AGREGAMOS
                 monto_pagado: totalPagar,
                 medio_pago: medioPago
             }]);
